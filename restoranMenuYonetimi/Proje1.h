@@ -50,4 +50,5 @@ void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi);
 void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, float yuzde);
 void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi);
 void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr);
+void BolumuSifirla(MenuBolumu *b);
 #endif

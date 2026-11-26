@@ -25,28 +25,39 @@ MenuBolumu BolumOlustur(const char *ad, unsigned short kod)
     if (size > 30)
     {
         printf("Hata! Bolum adi en fazla 30 karakter icermelidir.");
-        b.bolumAdi = NULL;
-        b.bolumKodu = 0;
-        b.yemekler = NULL;
-        b.yemekSayisi = 0;
-        b.kapasite = 0;
+        BolumuSifirla(&b);
         return b;
     }
 
     b.bolumAdi = (char *)malloc((strlen(ad) + 1) * sizeof(char));
-    if (b.bolumAdi != NULL)
-    {
+    if (b.bolumAdi == NULL)
 
-        strcpy(b.bolumAdi, ad);
-        b.kapasite = 2;
-        b.yemekler = (Yemek *)malloc(b.kapasite * sizeof(Yemek));
-        if (b.yemekler != NULL)
-        {
-            b.yemekSayisi = 0;
-            b.bolumKodu = kod;
-            return b;
-        }
+    {
+        free(b.bolumAdi);
+        BolumuSifirla(&b);
+        return b;
     }
-    free(b.bolumAdi);
-    free(b.yemekler);
+    strcpy(b.bolumAdi, ad);
+    b.kapasite = 2;
+    b.yemekler = (Yemek *)malloc(b.kapasite * sizeof(Yemek));
+    if (b.yemekler == NULL)
+    {
+        free(b.bolumAdi);
+        BolumuSifirla(&b);
+
+        return b;
+    }
+
+    b.bolumKodu = kod;
+    b.yemekSayisi = 0;
+    return b;
+}
+
+void BolumuSifirla(MenuBolumu *b) /*Bu fonksiyon eğer malloc ile heap'te alan ayrılamamışsa ilgili struct'ı sıfırlayıp o şekilde döndürmek için yazılmıştır.*/
+{
+    b->bolumAdi = NULL;
+    b->bolumKodu = 0;
+    b->yemekler = NULL;
+    b->yemekSayisi = 0;
+    b->kapasite = 0;
 }
