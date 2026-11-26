@@ -61,3 +61,51 @@ void BolumuSifirla(MenuBolumu *b) /*Bu fonksiyon eğer malloc ile heap'te alan a
     b->yemekSayisi = 0;
     b->kapasite = 0;
 }
+
+Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod, float fiyat, int kalori)
+{
+    int size = strlen(ad);
+    Yemek y;
+    if (size > 40)
+    {
+        printf("Hata! Yemek adi maksimum 40 karakterden olusmalidir! ");
+        return y;
+    }
+
+    y.yemekAdi = (char *)malloc((strlen(ad) + 1) * sizeof(char));
+    if (y.yemekAdi == NULL)
+    {
+        free(y.yemekAdi);
+        return y;
+    }
+    strcpy(y.yemekAdi, ad);
+
+    if (malzemeMetni == " " || malzemeMetni == NULL)
+    {
+        return y; // malzemeler sıfırlasnın denmiş!!!
+    }
+    char kopya[strlen(malzemeMetni) + 1]; /*Orijinal metni korumak icin stack üzerinden acilan bir kopya dizi.*/
+
+    int virgulSayisi = 0;
+
+    const char *ptr = strchr(malzemeMetni, ',');
+    while (ptr != NULL)
+    {
+        virgulSayisi++;
+        ptr = strchr(ptr + 1, ',');
+    }
+    int malzemeSayisi = virgulSayisi + 1;
+    char **malzemeler[] = (char **)malloc(malzemeSayisi * sizeof(char *));
+
+
+    char *malzeme = strtok(kopya, ",");
+    char *hedef = malloc(strlen(malzeme) + 1);  // +1: sondaki '\0' (null terminator) karakteri icin
+   int i=0;
+    while (malzeme != NULL)
+    {
+        strcpy(hedef,malzeme);
+        y.malzemeler[i]=hedef;
+        i++;
+        malzeme = strtok(NULL, ","); /*Sonraki parçaya geçmek için ilk parametre NULL verilir*/
+    }
+}
