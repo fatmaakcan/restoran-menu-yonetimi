@@ -64,48 +64,108 @@ void BolumuSifirla(MenuBolumu *b) /*Bu fonksiyon eğer malloc ile heap'te alan a
 
 Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod, float fiyat, int kalori)
 {
-    int size = strlen(ad);
     Yemek y;
+    YemekSifirla(&y);
+
+    if (ad == NULL)
+    {
+        return y;
+    }
+
+    int size = strlen(ad);
     if (size > 40)
     {
         printf("Hata! Yemek adi maksimum 40 karakterden olusmalidir! ");
+        YemekSifirla(&y);
         return y;
     }
 
     y.yemekAdi = (char *)malloc((strlen(ad) + 1) * sizeof(char));
     if (y.yemekAdi == NULL)
     {
-        free(y.yemekAdi);
+
+        YemekSifirla(&y);
+
         return y;
     }
     strcpy(y.yemekAdi, ad);
 
-    if (malzemeMetni == " " || malzemeMetni == NULL)
+    if (malzemeMetni == NULL)
     {
-        return y; // malzemeler sıfırlasnın denmiş!!!
+        free(y.yemekAdi); /*Öncesinde heap'te yemekAdi için ayrılan bellek serbest bırakılır.*/
+        YemekSifirla(&y);
+        return y;
     }
-    char kopya[strlen(malzemeMetni) + 1]; /*Orijinal metni korumak icin stack üzerinden acilan bir kopya dizi.*/
 
-    int virgulSayisi = 0;
-
-    const char *ptr = strchr(malzemeMetni, ',');
-    while (ptr != NULL)
+    int malzemeSayisi = 0;
+    if (malzemeMetni[0] == '\0')
     {
-        virgulSayisi++;
-        ptr = strchr(ptr + 1, ',');
+        /*malzemeMetni boş geldiyse ("")  malzeme yok demektir. */
+        y.malzemeler = NULL;
+        y.malzemeSayisi = 0;
     }
-    int malzemeSayisi = virgulSayisi + 1;
-    char **malzemeler[] = (char **)malloc(malzemeSayisi * sizeof(char *));
-
-
-    char *malzeme = strtok(kopya, ",");
-    char *hedef = malloc(strlen(malzeme) + 1);  // +1: sondaki '\0' (null terminator) karakteri icin
-   int i=0;
-    while (malzeme != NULL)
+    else
     {
-        strcpy(hedef,malzeme);
-        y.malzemeler[i]=hedef;
-        i++;
-        malzeme = strtok(NULL, ","); /*Sonraki parçaya geçmek için ilk parametre NULL verilir*/
+
+        int virgulSayisi = 0;
+
+        const char *metin = strchr(malzemeMetni, ','); /*Bu fonksiyon parametre olarak gelen malzemeMetni'ndeki virgülle ayrılan malzemleri aramak için kullaılmıştır.*/
+        while (metin != NULL)
+        {
+            virgulSayisi++;
+            metin = strchr(metin + 1, ',');
+        }
+        malzemeSayisi = virgulSayisi + 1;
+        y.malzemeler = (char **)malloc(malzemeSayisi * sizeof(char *));
+        if (y.malzemeler == NULL)
+        {
+            free(y.yemekAdi);
+            YemekSifirla(&y);
+            return y;
+        }
+
+        char malzemeMetniKopya[strlen(malzemeMetni) + 1]; /*Orijinal metni korumak icin stack üzerinden acilan bir kopya dizi.*/
+        strcpy(malzemeMetniKopya, malzemeMetni);
+
+        char *malzeme = strtok(malzemeMetniKopya, ","); /*strtok() fonksiyonuna parçalanan kelimenin başlangıç adresi verilir. */
+        int i = 0;
+
+        while (malzeme != NULL)
+        {
+            char *malzemeAdres = (char *)malloc(strlen(malzeme) + 1); /*+1 sondaki \0 karakteri için. Her malzeme için heap'te ayrı bir alan açmamız gerektiği için while içerisinde.*/
+            if (malzemeAdres == NULL)
+            {
+                printf("Hata! Bellek ayirilamadi");
+                for (int j = 0; j < i; j++) /*Eğer ki malloc başarısız olursa başarıyla ayrılmış önceki malzemeler serbest bırakılır.*/
+                {
+                    free(y.malzemeler[j]);
+                }
+                free(y.malzemeler); /*Sonra da malzemeler serbest bırakılır.*/
+                free(y.yemekAdi);
+
+                YemekSifirla(&y);
+                return y;
+            }
+            strcpy(malzemeAdres, malzeme);
+            y.malzemeler[i] = malzemeAdres;
+            i++;
+            malzeme = strtok(NULL, ","); /*Sonraki parçaya geçmek için ilk parametre NULL verilir*/
+        }
     }
+    y.malzemeSayisi = malzemeSayisi;
+    y.fiyat = fiyat;
+    y.kalori = kalori;
+    y.bolumKodu = kod;
+    return y;
+}
+
+void YemekSifirla(Yemek *y) /*Bu fonksiyon eğer malloc ile heap'te alan ayrılamamışsa ilgili struct'ı sıfırlayıp o şekilde döndürmek için yazılmıştır.*/
+{
+
+    y->yemekAdi = NULL;
+    y->malzemeler = NULL;
+    y->malzemeSayisi = 0;
+    y->fiyat = 0;
+    y->kalori = 0;
+    y->bolumKodu = 0;
 }
