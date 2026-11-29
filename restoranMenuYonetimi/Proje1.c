@@ -238,22 +238,52 @@ void YemekBilgileriniYazdir(const Yemek *y)
         return;
     }
     printf("%s,%hu,%.2f,%d", y->yemekAdi, y->bolumKodu, y->fiyat, y->kalori);
-    printf(","); //Sonda fazladan virgül sonra BUNA BAK
-    for (int i = 0; i < y->malzemeSayisi; i++)
+    printf(",");
+    if (y->malzemeSayisi > 0)
     {
 
-        printf("%s,", y->malzemeler[i]);
+        for (int i = 0; i < y->malzemeSayisi; i++)
+        {
+
+            printf("%s,", y->malzemeler[i]);
+        }
     }
 }
 
-void BolumBilgileriniYazdir(const MenuBolumu *b) {
-    if(b==NULL){
+void BolumBilgileriniYazdir(const MenuBolumu *b)
+{
+    if (b == NULL)
+    {
         return;
     }
 
-    printf("%s,%hu,%d,%d",b->bolumAdi,b->bolumKodu,b->yemekSayisi,b->kapasite);
+    printf("%s,%hu,%d,%d\n", b->bolumAdi, b->bolumKodu, b->yemekSayisi, b->kapasite);
 }
 
-void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi) {
+void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi)
+{
+    if (menu == NULL)
+    {
+        printf("Menu hicbir bolum icermemektedir!");
+        return;
+    }
+    printf("%30s\n", "--- MENU ---");
 
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        printf("\n");
+        printf("%s\n", menu[i].bolumAdi);
+        if (menu[i].yemekSayisi == 0)
+        {
+            printf("Bu bolumde yemek bilgisi bulunmamakta.");
+            return;
+        }
+        for (int j = 0; j < menu[i].yemekSayisi; j++)
+        {
+
+            printf("- %s", menu[i].yemekler[j].yemekAdi);
+            printf("\n");
+        }
+        printf("\n");
+    }
 }

@@ -19,41 +19,51 @@ fatma.akcan@stu.fsm.edu.tr
 #include <stdlib.h>
 #include "Proje1.h"
 
-static void TestYemegiTemizle(Yemek *y)
-{
-    if (y == NULL)
-    {
-        return;
-    }
-    if (y->malzemeler != NULL)
-    {
-        for (int i = 0; i < y->malzemeSayisi; i++)
-        {
-            free(y->malzemeler[i]);
-        }
-        free(y->malzemeler);
-        y->malzemeler = NULL;
-    }
-    free(y->yemekAdi);
-    y->yemekAdi = NULL;
-    y->malzemeSayisi = 0;
-}
-
 int main(void)
 {
-    printf("=== Test 1: Malzemeli yemek ===\n");
-    Yemek y1 = YemekOlustur("Menemen", "domates,biber,yumurta", 2, 150.0f, 320);
-    YemekBilgileriniYazdir(&y1);
+    int bolumSayisi = 4;
+    MenuBolumu *menu = (MenuBolumu *)malloc((size_t)bolumSayisi * sizeof(MenuBolumu));
+    if (menu == NULL)
+    {
+        printf("Hata! Ana menu dizisi olusturulamadi.\n");
+        return 1;
+    }
 
-    printf("\n=== Test 2: Malzemesiz yemek (\"\") ===\n");
-    Yemek y2 = YemekOlustur("Ayran", "", 4, 30.0f, 60);
-    YemekBilgileriniYazdir(&y2);
+    printf("=== Test 1: Bolumlerin olusturulmasi ===\n");
+    menu[0] = BolumOlustur("Corbalar", 1);
+    menu[1] = BolumOlustur("Ana Yemekler", 2);
+    menu[2] = BolumOlustur("Tatlilar", 3);
+    menu[3] = BolumOlustur("Icecekler", 4);
 
-    printf("\n=== Test 3: NULL pointer kontrolu ===\n");
-    YemekBilgileriniYazdir(NULL);
+    printf("=== Test 2: Yemek ekleme ve kapasite artisi (2 -> 4) ===\n");
+    YemekEkle(menu, bolumSayisi, YemekOlustur("Mercimek Corbasi", "kirmizi mercimek,sogan,havuc", 1, 95.0f, 180));
+    YemekEkle(menu, bolumSayisi, YemekOlustur("Menemen", "domates,biber,yumurta", 2, 150.0f, 320));
+    YemekEkle(menu, bolumSayisi, YemekOlustur("Karniyarik", "patlican,kiyma,sogan,domates,biber", 2, 260.0f, 540));
+    YemekEkle(menu, bolumSayisi, YemekOlustur("Manti", "hamur,kiyma,sogan,yogurt,tereyagi", 2, 240.0f, 610));
+    YemekEkle(menu, bolumSayisi, YemekOlustur("Sutlac", "sut,pirinc,seker,nisasta", 3, 110.0f, 290));
 
-    TestYemegiTemizle(&y1);
-    TestYemegiTemizle(&y2);
+    printf("=== Test 3: TumMenuyuYazdir ===\n");
+    TumMenuyuYazdir(menu, bolumSayisi);
+
+    /* Test sonu bellek temizligi (ileride BellekIadeEt hazir olunca ona devredilebilir) */
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        for (int j = 0; j < menu[i].yemekSayisi; j++)
+        {
+            if (menu[i].yemekler[j].malzemeler != NULL)
+            {
+                for (int k = 0; k < menu[i].yemekler[j].malzemeSayisi; k++)
+                {
+                    free(menu[i].yemekler[j].malzemeler[k]);
+                }
+                free(menu[i].yemekler[j].malzemeler);
+            }
+            free(menu[i].yemekler[j].yemekAdi);
+        }
+        free(menu[i].yemekler);
+        free(menu[i].bolumAdi);
+    }
+    free(menu);
 
     return 0;
 }
