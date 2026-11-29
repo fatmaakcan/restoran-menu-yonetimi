@@ -175,3 +175,56 @@ void YemekSifirla(Yemek *y) /*Bu fonksiyon eğer malloc ile heap'te alan ayrıla
     y->kalori = 0;
     y->bolumKodu = 0;
 }
+
+int YemekEkle(MenuBolumu *menu, int bolumSayisi, Yemek yeni)
+{
+    if (menu == NULL)
+    {
+        printf("Gelen menu bos!");
+        YemekDinamikAlanTemizle(&yeni);
+        return 0;
+    }
+
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        if (yeni.bolumKodu == menu[i].bolumKodu)
+        {
+            if (menu[i].yemekSayisi == menu[i].kapasite)
+            {
+                int yeniKapasite = menu[i].kapasite * 2;
+
+                Yemek *yeniYemekler = (Yemek *)realloc(menu[i].yemekler, yeniKapasite * sizeof(Yemek));
+                if (yeniYemekler == NULL)
+                {
+                    printf("Hata!İlgili alan artirilamadi.");
+                    YemekDinamikAlanTemizle(&yeni);
+                    return 0;
+                }
+                menu[i].kapasite = yeniKapasite;
+                menu[i].yemekler = yeniYemekler;
+                menu[i].yemekler[(menu[i].yemekSayisi)] = yeni;
+                menu[i].yemekSayisi++;
+                return 1;
+            }
+            else
+            {
+                menu[i].yemekler[(menu[i].yemekSayisi)] = yeni;
+                menu[i].yemekSayisi++;
+                return 1;
+            }
+        }
+    }
+    printf("Hata! İlgili bolum bulunamadi!");
+    YemekDinamikAlanTemizle(&yeni);
+    return 0;
+}
+
+void YemekDinamikAlanTemizle(Yemek *y)
+{
+    for (int j = 0; j < y->malzemeSayisi; j++)
+    {
+        free(y->malzemeler[j]);
+    }
+    free(y->malzemeler);
+    free(y->yemekAdi);
+}
