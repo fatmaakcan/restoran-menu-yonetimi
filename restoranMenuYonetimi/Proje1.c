@@ -287,3 +287,18 @@ void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi)
         printf("\n");
     }
 }
+float OrtalamaKaloriHesapla(const MenuBolumu *b)
+{
+    if (b == NULL || b->yemekSayisi == 0 || b->yemekler==NULL)
+    {
+        return 0;
+    }
+    float totalKalori = 0;
+    for (int i = 0; i < b->yemekSayisi; i++)
+    {
+
+        totalKalori += b->yemekler[i].kalori;
+    }
+    float ortalamaKalori = totalKalori / (float)b->yemekSayisi;
+    return ortalamaKalori;
+}
