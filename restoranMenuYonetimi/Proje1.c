@@ -16,6 +16,8 @@ fatma.akcan@stu.fsm.edu.tr
 */
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "Proje1.h"
 
 MenuBolumu BolumOlustur(const char *ad, unsigned short kod)
@@ -227,4 +229,31 @@ void YemekDinamikAlanTemizle(Yemek *y)
     }
     free(y->malzemeler);
     free(y->yemekAdi);
+}
+
+void YemekBilgileriniYazdir(const Yemek *y)
+{
+    if (y == NULL)
+    {
+        return;
+    }
+    printf("%s,%hu,%.2f,%d", y->yemekAdi, y->bolumKodu, y->fiyat, y->kalori);
+    printf(","); //Sonda fazladan virgül sonra BUNA BAK
+    for (int i = 0; i < y->malzemeSayisi; i++)
+    {
+
+        printf("%s,", y->malzemeler[i]);
+    }
+}
+
+void BolumBilgileriniYazdir(const MenuBolumu *b) {
+    if(b==NULL){
+        return;
+    }
+
+    printf("%s,%hu,%d,%d",b->bolumAdi,b->bolumKodu,b->yemekSayisi,b->kapasite);
+}
+
+void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi) {
+
 }

@@ -18,6 +18,10 @@ fatma.akcan@stu.fsm.edu.tr
 #ifndef PROJE1_H
 #define PROJE1_H
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 typedef struct
 {
     char *yemekAdi;           /* Yemeğin adı (en fazla 40 karakter) */
@@ -51,4 +55,6 @@ void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, fl
 void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi);
 void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr);
 void BolumuSifirla(MenuBolumu *b);
+void YemekSifirla(Yemek *y);
+void YemekDinamikAlanTemizle(Yemek *y);
 #endif
