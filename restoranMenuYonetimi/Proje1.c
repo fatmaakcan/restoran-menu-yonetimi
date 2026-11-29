@@ -289,7 +289,7 @@ void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi)
 }
 float OrtalamaKaloriHesapla(const MenuBolumu *b)
 {
-    if (b == NULL || b->yemekSayisi == 0 || b->yemekler==NULL)
+    if (b == NULL || b->yemekSayisi == 0 || b->yemekler == NULL)
     {
         return 0;
     }
@@ -302,3 +302,46 @@ float OrtalamaKaloriHesapla(const MenuBolumu *b)
     float ortalamaKalori = totalKalori / (float)b->yemekSayisi;
     return ortalamaKalori;
 }
+
+void MalzemeIcerenYemekleriListele(const MenuBolumu *menu, int bolumSayisi, const char *malzeme)
+{
+}
+
+void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi)
+{
+    if (menu == NULL)
+    {
+        printf("Menu hicbir bolum icermemektedir!");
+        return;
+    }
+    printf("%30s\n", "--- MENU ---");
+
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        printf("\n");
+
+        if (menu[i].bolumAdi == NULL)
+        {
+            continue; /*Isimsiz bolum atlanir,bir sonrakine gecilir.*/
+        }
+        printf("%s\n", menu[i].bolumAdi);
+        if (menu[i].yemekSayisi == 0) //(menu[i].yemekSayisi <= 0 || menu[i].yemekler == NULL) buna uygun ornek yap çokme oluyor duruma gore ekle.
+        {
+            printf("Yemek yok.\n");
+            continue; /*Yemek bulunmayan bolum atlanir ve bir sonraki bolume gecilir.*/
+        }
+        int minIndex = 0; /*minFiyat'li elemanin index no'sunu tutmak icin olusturulmustur.*/
+        float minFiyat = menu[i].yemekler[0].fiyat;
+        for (int j = 0; j < menu[i].yemekSayisi; j++)
+        {
+
+            if (menu[i].yemekler[j].fiyat < minFiyat)
+            {
+                minFiyat = menu[i].yemekler[j].fiyat;
+                minIndex = j;
+            }
+        }
+        printf("En ucuz yemek: %s - %.2f TL\n", menu[i].yemekler[minIndex].yemekAdi, minFiyat);
+        printf("\n");
+    }
+}//Eşit fiyat gelirse nolur BAK
