@@ -20,8 +20,15 @@ fatma.akcan@stu.fsm.edu.tr
 
 MenuBolumu BolumOlustur(const char *ad, unsigned short kod)
 {
-    int size = strlen(ad);
     MenuBolumu b;
+    if (ad == NULL)
+    {
+        BolumuSifirla(&b);
+        return b;
+    }
+
+    int size = strlen(ad);
+
     if (size > 30)
     {
         printf("Hata! Bolum adi en fazla 30 karakter icermelidir.");
@@ -33,7 +40,6 @@ MenuBolumu BolumOlustur(const char *ad, unsigned short kod)
     if (b.bolumAdi == NULL)
 
     {
-        free(b.bolumAdi);
         BolumuSifirla(&b);
         return b;
     }
@@ -65,10 +71,10 @@ void BolumuSifirla(MenuBolumu *b) /*Bu fonksiyon eğer malloc ile heap'te alan a
 Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod, float fiyat, int kalori)
 {
     Yemek y;
-    YemekSifirla(&y);
 
     if (ad == NULL)
     {
+        YemekSifirla(&y);
         return y;
     }
 
