@@ -1,0 +1,3 @@
+yemekAdi;malzeme;bolumKodu;fiyat;kalori
+Menemen;domates,biber,sogan;20;150.00;320
+Hizli Tost;kasar;20;90.00;250

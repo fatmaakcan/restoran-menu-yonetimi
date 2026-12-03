@@ -384,5 +384,69 @@ void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi)
 
 void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, float yuzde)
 {
-    
+    if (menu == NULL || bolumSayisi <= 0)
+    {
+        return;
+    }
+    int bulundu = 0;
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        if (menu[i].bolumKodu == bolumKodu)
+        {
+            for (int j = 0; j < menu[i].yemekSayisi; j++)
+            {
+                menu[i].yemekler[j].fiyat *= ((yuzde + 100.0f) / 100.0f);
+                bulundu = 1;
+            }
+            break;
+        }
+    }
+    if (bulundu == 0)
+    {
+        printf("Ilgili bolum bulunamadi.");
+    }
+}
+void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi)
+{
+    FILE *bolumlerDosyasi;
+    FILE *yemeklerDosyasi;
+
+    bolumlerDosyasi = fopen("bolumler.txt", "w");
+    if (bolumlerDosyasi != NULL)
+    {
+        fprintf(bolumlerDosyasi, "bolumAdi;bolumKodu\n");
+        for (int i = 0; i < bolumSayisi; i++)
+        {
+            fprintf(bolumlerDosyasi, "%s;%hu\n", menu[i].bolumAdi, menu[i].bolumKodu);
+        }
+        fclose(bolumlerDosyasi);
+    }
+
+    yemeklerDosyasi = fopen("yemekler.txt", "w");
+    if (yemeklerDosyasi != NULL)
+    {
+        fprintf(yemeklerDosyasi, "yemekAdi;malzeme;bolumKodu;fiyat;kalori\n");
+        for (int j = 0; j < bolumSayisi; j++)
+        {
+            for (int k = 0; k < menu[j].yemekSayisi; k++)
+            {
+                fprintf(yemeklerDosyasi, "%s;", menu[j].yemekler[k].yemekAdi);
+                for (int m = 0; m < menu[j].yemekler[k].malzemeSayisi; m++)
+                {
+                    if (m + 1 == menu[j].yemekler[k].malzemeSayisi)
+                    {
+                        fprintf(yemeklerDosyasi, "%s;", menu[j].yemekler[k].malzemeler[m]);
+                        break;
+                    }
+
+                    fprintf(yemeklerDosyasi, "%s,", menu[j].yemekler[k].malzemeler[m]);
+                }
+                fprintf(yemeklerDosyasi, "%hu;%.2f;%d\n", menu[j].yemekler[k].bolumKodu, menu[j].yemekler[k].fiyat, menu[j].yemekler[k].kalori);
+            }
+        }
+        fclose(yemeklerDosyasi);
+    }
+}
+void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr)
+{
 }
