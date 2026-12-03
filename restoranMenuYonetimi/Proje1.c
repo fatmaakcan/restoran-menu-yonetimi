@@ -180,9 +180,9 @@ void YemekSifirla(Yemek *y) /*Bu fonksiyon eğer malloc ile heap'te alan ayrıla
 
 int YemekEkle(MenuBolumu *menu, int bolumSayisi, Yemek yeni)
 {
-    if (menu == NULL)
+    if (menu == NULL || yeni.yemekAdi == NULL)
     {
-        printf("Gelen menu bos!");
+        printf("Gelen menu veya yemek bilgisi bos!");
         YemekDinamikAlanTemizle(&yeni);
         return 0;
     }
@@ -238,16 +238,17 @@ void YemekBilgileriniYazdir(const Yemek *y)
         return;
     }
     printf("%s,%hu,%.2f,%d", y->yemekAdi, y->bolumKodu, y->fiyat, y->kalori);
-    printf(",");
+
     if (y->malzemeSayisi > 0)
     {
 
         for (int i = 0; i < y->malzemeSayisi; i++)
         {
 
-            printf("%s,", y->malzemeler[i]);
+            printf(",%s", y->malzemeler[i]); /*Terminal ciktisinda fazladan virgul gozukmemesi icin ",%s" yapilmistir.*/
         }
     }
+    printf("\n");
 }
 
 void BolumBilgileriniYazdir(const MenuBolumu *b)
@@ -267,16 +268,24 @@ void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi)
         printf("Menu hicbir bolum icermemektedir!");
         return;
     }
+    if (bolumSayisi <= 0)
+    {
+        return;
+    }
     printf("%30s\n", "--- MENU ---");
 
     for (int i = 0; i < bolumSayisi; i++)
     {
         printf("\n");
+        if (menu[i].bolumAdi == NULL)
+        {
+            return;
+        }
         printf("%s\n", menu[i].bolumAdi);
         if (menu[i].yemekSayisi == 0)
         {
-            printf("Bu bolumde yemek bilgisi bulunmamakta.");
-            return;
+            printf("Bu bolumde yemek bilgisi bulunmamakta.\n");
+            continue;
         }
         for (int j = 0; j < menu[i].yemekSayisi; j++)
         {
@@ -305,6 +314,33 @@ float OrtalamaKaloriHesapla(const MenuBolumu *b)
 
 void MalzemeIcerenYemekleriListele(const MenuBolumu *menu, int bolumSayisi, const char *malzeme)
 {
+    if (menu == NULL || bolumSayisi <= 0 || malzeme == NULL)
+    {
+        return;
+    }
+    int bulundu = 0;
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        if (menu[i].bolumAdi != NULL && menu[i].yemekler != NULL)
+        {
+            for (int j = 0; j < menu[i].yemekSayisi; j++)
+            {
+                for (int k = 0; k < menu[i].yemekler[j].malzemeSayisi; k++)
+                {
+                    if (strcmp(menu[i].yemekler[j].malzemeler[k], malzeme) == 0)
+                    {
+                        printf("%s - %s\n", menu[i].bolumAdi, menu[i].yemekler[j].yemekAdi);
+                        bulundu = 1;
+                        break; /*Ayni yemekte ayni malzeme birden fazla geciyorsa eger, terminalde ayni ciktiyi birden fazla kez gormemek adina break anahtar kelimesi ile k dongusunden cikilir.*/
+                    }
+                }
+            }
+        }
+    }
+    if (bulundu == 0)
+    {
+        printf("Aranan malzemeyi iceren bir yemek bulunamadi.\n");
+    }
 }
 
 void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi)
@@ -344,4 +380,9 @@ void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi)
         printf("En ucuz yemek: %s - %.2f TL\n", menu[i].yemekler[minIndex].yemekAdi, minFiyat);
         printf("\n");
     }
-}//Eşit fiyat gelirse nolur BAK
+} // Eşit fiyat gelirse nolur BAK
+
+void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, float yuzde)
+{
+    
+}

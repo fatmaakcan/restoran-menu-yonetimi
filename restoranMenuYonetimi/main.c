@@ -19,46 +19,109 @@ fatma.akcan@stu.fsm.edu.tr
 #include <stdlib.h>
 #include "Proje1.h"
 
-int main(void)
+int main()
 {
+    // YemekBilgileriniYazdir
+    //  printf("--- Test 1: Cok malzemeli yemek ---\n");
+    //  Yemek y1 = YemekOlustur("Menemen", "domates,biber,yumurta", 2, 150.0f, 320);
+    //  YemekBilgileriniYazdir(&y1);
+
+    // printf("--- Test 2: Tek malzemeli yemek ---\n");
+    // Yemek y2 = YemekOlustur("Cay", "cay yapragi", 4, 25.0f, 5);
+    // YemekBilgileriniYazdir(&y2);
+
+    // printf("--- Test 3: Malzemesiz yemek ---\n");
+    // Yemek y3 = YemekOlustur("Ayran", "", 4, 30.0f, 60);
+    // YemekBilgileriniYazdir(&y3);
+
+    // printf("--- Test 4: NULL pointer ---\n");
+    // YemekBilgileriniYazdir(NULL);
+
+    // YemekDinamikAlanTemizle(&y1);
+    // YemekDinamikAlanTemizle(&y2);
+    // YemekDinamikAlanTemizle(&y3);
+
+    // BolumBilgileriniYazdir
+    //  printf("--- Test 1: Gecerli bolum ---\n");
+    //  MenuBolumu b1 = BolumOlustur("Ana Yemekler", 2);
+    //  BolumBilgileriniYazdir(&b1);
+
+    // printf("--- Test 2: NULL pointer ---\n");
+    // BolumBilgileriniYazdir(NULL);
+
+    // free(b1.yemekler);
+    // free(b1.bolumAdi);
+
+    //TumMenuyuYazdir
+    // int bolumSayisi = 4;
+    // MenuBolumu *menu = (MenuBolumu *)malloc((size_t)bolumSayisi * sizeof(MenuBolumu));
+    // if (menu == NULL)
+    // {
+    //     return 1;
+    // }
+
+    // menu[0] = BolumOlustur("Corbalar", 1);
+    // menu[1] = BolumOlustur("Ana Yemekler", 2);
+    // menu[2] = BolumOlustur("Tatlilar", 3);
+    // menu[3] = BolumOlustur("Icecekler", 4);
+
+    // YemekEkle(menu, bolumSayisi, YemekOlustur("Mercimek Corbasi", "kirmizi mercimek,sogan,havuc", 1, 95.0f, 180));
+    // YemekEkle(menu, bolumSayisi, YemekOlustur("Menemen", "domates,biber,yumurta", 2, 150.0f, 320));
+    // YemekEkle(menu, bolumSayisi, YemekOlustur("Karniyarik", "patlican,kiyma,sogan,domates,biber", 2, 260.0f, 540));
+    // YemekEkle(menu, bolumSayisi, YemekOlustur("Manti", "hamur,kiyma,sogan,yogurt,tereyagi", 2, 240.0f, 610));
+    // YemekEkle(menu, bolumSayisi, YemekOlustur("Sutlac", "sut,pirinc,seker,nisasta", 3, 110.0f, 290));
+
+    // printf("--- Test 1: Dolu ve bos bolumlerle menu ---\n");
+    // TumMenuyuYazdir(menu, bolumSayisi);
+
+    // printf("--- Test 2: NULL menu ---\n");
+    // TumMenuyuYazdir(NULL, bolumSayisi);
+
+    // for (int i = 0; i < bolumSayisi; i++)
+    // {
+    //     for (int j = 0; j < menu[i].yemekSayisi; j++)
+    //     {
+    //         YemekDinamikAlanTemizle(&menu[i].yemekler[j]);
+    //     }
+    //     free(menu[i].yemekler);
+    //     free(menu[i].bolumAdi);
+    // }
+    // free(menu);
+
+    // MalzemeIceren fonksiyonu
     int bolumSayisi = 4;
     MenuBolumu *menu = (MenuBolumu *)malloc((size_t)bolumSayisi * sizeof(MenuBolumu));
     if (menu == NULL)
     {
-        printf("Hata! Ana menu dizisi olusturulamadi.\n");
         return 1;
     }
 
-    printf("=== Test 1: Bolumlerin olusturulmasi ===\n");
     menu[0] = BolumOlustur("Corbalar", 1);
     menu[1] = BolumOlustur("Ana Yemekler", 2);
     menu[2] = BolumOlustur("Tatlilar", 3);
     menu[3] = BolumOlustur("Icecekler", 4);
 
-    printf("=== Test 2: Yemek ekleme ve kapasite artisi (2 -> 4) ===\n");
     YemekEkle(menu, bolumSayisi, YemekOlustur("Mercimek Corbasi", "kirmizi mercimek,sogan,havuc", 1, 95.0f, 180));
     YemekEkle(menu, bolumSayisi, YemekOlustur("Menemen", "domates,biber,yumurta", 2, 150.0f, 320));
     YemekEkle(menu, bolumSayisi, YemekOlustur("Karniyarik", "patlican,kiyma,sogan,domates,biber", 2, 260.0f, 540));
     YemekEkle(menu, bolumSayisi, YemekOlustur("Manti", "hamur,kiyma,sogan,yogurt,tereyagi", 2, 240.0f, 610));
+    YemekEkle(menu, bolumSayisi, YemekOlustur("Biber Dolmasi", "kirmizi biber,pirinc,sogan", 2, 220.0f, 430));
     YemekEkle(menu, bolumSayisi, YemekOlustur("Sutlac", "sut,pirinc,seker,nisasta", 3, 110.0f, 290));
 
-    printf("=== Test 3: TumMenuyuYazdir ===\n");
-    TumMenuyuYazdir(menu, bolumSayisi);
+    printf("--- Test 1: 'biber' aramasi ---\n");
+    MalzemeIcerenYemekleriListele(menu, bolumSayisi, "biber");
 
-    /* Test sonu bellek temizligi (ileride BellekIadeEt hazir olunca ona devredilebilir) */
+    printf("\n--- Test 2: 'sogan' aramasi (farkli bolumlerde) ---\n");
+    MalzemeIcerenYemekleriListele(menu, bolumSayisi, "sogan");
+
+    printf("\n--- Test 3: 'sarimsak' aramasi (bulunamayan malzeme) ---\n");
+    MalzemeIcerenYemekleriListele(menu, bolumSayisi, "sarimsak");
+
     for (int i = 0; i < bolumSayisi; i++)
     {
         for (int j = 0; j < menu[i].yemekSayisi; j++)
         {
-            if (menu[i].yemekler[j].malzemeler != NULL)
-            {
-                for (int k = 0; k < menu[i].yemekler[j].malzemeSayisi; k++)
-                {
-                    free(menu[i].yemekler[j].malzemeler[k]);
-                }
-                free(menu[i].yemekler[j].malzemeler);
-            }
-            free(menu[i].yemekler[j].yemekAdi);
+            YemekDinamikAlanTemizle(&menu[i].yemekler[j]);
         }
         free(menu[i].yemekler);
         free(menu[i].bolumAdi);
