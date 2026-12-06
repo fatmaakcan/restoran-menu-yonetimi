@@ -143,12 +143,12 @@ Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod,
             char *malzemeAdres = (char *)malloc(strlen(malzeme) + 1); /*+1 sondaki \0 karakteri için. Her malzeme için heap'te ayrı bir alan açmamız gerektiği için while içerisinde.*/
             if (malzemeAdres == NULL)
             {
-                printf("Hata! Bellek ayirilamadi");
-                for (int j = 0; j < i; j++) /*Eğer ki malloc başarısız olursa başarıyla ayrılmış önceki malzemeler serbest bırakılır.*/
+                printf("Hata! Bellek ayirilamadi.\n");
+                for (int j = 0; j < i; j++) /*Eğer ki malloc basarisiz olursa basariyla ayrilmis önceki malzemeler serbest birakilir.*/
                 {
                     free(y.malzemeler[j]);
                 }
-                free(y.malzemeler); /*Sonra da malzemeler serbest bırakılır.*/
+                free(y.malzemeler); /*Sonra da malzemeler serbest birakilir.*/
                 free(y.yemekAdi);
 
                 YemekSifirla(&y);
@@ -157,7 +157,7 @@ Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod,
             strcpy(malzemeAdres, malzeme);
             y.malzemeler[i] = malzemeAdres;
             i++;
-            malzeme = strtok(NULL, ","); /*Sonraki parçaya geçmek için ilk parametre NULL verilir*/
+            malzeme = strtok(NULL, ","); /*Sonraki parcaya gecmek icin ilk parametre NULL verilir.*/
         }
     }
     y.malzemeSayisi = malzemeSayisi;
@@ -449,4 +449,77 @@ void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi)
 }
 void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr)
 {
+    FILE *bolumlerDosyasi;
+    FILE *yemeklerDosyasi;
+
+    bolumlerDosyasi = fopen("bolumler.txt", "r");
+    if (bolumlerDosyasi != NULL)
+    {
+
+        char satir[256];
+        if (fgets(satir, sizeof(satir), bolumlerDosyasi) == NULL)
+        {
+            fclose(bolumlerDosyasi);
+        }
+        else
+        {
+
+            while (fgets(satir, sizeof(satir), bolumlerDosyasi) != NULL)
+            {
+                char *bolumAdiDosya = strtok(satir, ";");
+                char *bolumKoduDosya = strtok(NULL, ";\r\n");
+                if (bolumAdiDosya == NULL || bolumKoduDosya == NULL || bolumKoduDosya[0] == '\0')
+                {
+                    continue; /*Eksik veya bozuk satir atlanir.*/
+                }
+                unsigned short bolumKodu = (unsigned short)strtoul(bolumKoduDosya, NULL, 10); /*Dosyadan gelen metin halindeki bolumKoduDosya 10'luk tabanda sayıya çevrilir. */
+                MenuBolumu *temp = realloc(*menuPtr, (size_t)(*bolumSayisiPtr + 1) * sizeof(MenuBolumu));
+                if (temp == NULL)
+                {
+                    continue;
+                }
+
+                *menuPtr = temp;
+
+                (*menuPtr)[*bolumSayisiPtr] = BolumOlustur(bolumAdiDosya, bolumKodu);
+                (*bolumSayisiPtr)++;
+            }
+            fclose(bolumlerDosyasi);
+        }
+    }
+    yemeklerDosyasi = fopen("yemekler.txt", "r");
+
+    if (yemeklerDosyasi != NULL)
+    {
+        char satir[256];
+        if (fgets(satir, sizeof(satir), yemeklerDosyasi) == NULL) /*Baslik satiri atlanir.*/
+        {
+            fclose(yemeklerDosyasi);
+        }
+        else
+        {
+            while (fgets(satir, sizeof(satir), yemeklerDosyasi) != NULL)
+            {
+                char *yemekAdiDosya = strtok(satir, ";");
+                char *malzemeMetniDosya = strtok(NULL, ";");
+                char *bolumKoduDosya = strtok(NULL, ";");
+                char *fiyatDosya = strtok(NULL, ";");
+                char *kaloriDosya = strtok(NULL, ";\r\n");
+                if (yemekAdiDosya == NULL || malzemeMetniDosya == NULL || bolumKoduDosya == NULL || fiyatDosya == NULL || kaloriDosya == NULL || bolumKoduDosya[0] == '\0')
+                {
+                    continue;
+                }
+                unsigned short bolumKodu = (unsigned short)strtoul(bolumKoduDosya, NULL, 10); /*Dosyadan gelen metin halindeki bolumKoduDosya 10'luk tabanda sayıya çevrilir. */
+                float fiyat = (float)strtof(fiyatDosya, NULL);
+                int kalori = (int)strtoul(kaloriDosya, NULL, 10);
+                Yemek yeniYemek = YemekOlustur(yemekAdiDosya, malzemeMetniDosya, bolumKodu, fiyat, kalori);
+                int basariliMi = YemekEkle(*menuPtr, *bolumSayisiPtr, yeniYemek);
+                if (basariliMi == 0)
+                {
+                    YemekDinamikAlanTemizle(&yeniYemek);
+                }
+            }
+            fclose(yemeklerDosyasi);
+        }
+    }
 }
