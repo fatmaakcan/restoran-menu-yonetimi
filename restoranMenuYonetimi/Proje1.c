@@ -3,6 +3,8 @@
 Proje1.c
 
 @description
+Bu dosyada, projede istenen ilgili fonksiyonlar ve benim kendim eklediğim
+yardımcı fonksyonlar yer almaktadır. Bu bölüm projenin ana merkezi.
 
 @assignment
 Proje 1
@@ -23,7 +25,7 @@ fatma.akcan@stu.fsm.edu.tr
 MenuBolumu BolumOlustur(const char *ad, unsigned short kod)
 {
     MenuBolumu b;
-    if (ad == NULL)
+    if (ad == NULL || ad[0] == '\0') /*Gelen ad'ın NULL mı veya boş mu kontrolü yapılır.*/
     {
         BolumuSifirla(&b);
         return b;
@@ -38,7 +40,7 @@ MenuBolumu BolumOlustur(const char *ad, unsigned short kod)
         return b;
     }
 
-    b.bolumAdi = (char *)malloc((strlen(ad) + 1) * sizeof(char));
+    b.bolumAdi = (char *)malloc((size + 1) * sizeof(char)); /*+1 kelimenin sonundaki '\0' karakteri için.*/
     if (b.bolumAdi == NULL)
 
     {
@@ -57,11 +59,12 @@ MenuBolumu BolumOlustur(const char *ad, unsigned short kod)
     }
 
     b.bolumKodu = kod;
+
     b.yemekSayisi = 0;
     return b;
 }
 
-void BolumuSifirla(MenuBolumu *b) /*Bu fonksiyon eğer malloc ile heap'te alan ayrılamamışsa ilgili struct'ı sıfırlayıp o şekilde döndürmek için yazılmıştır.*/
+void BolumuSifirla(MenuBolumu *b) /*Bu yardımcı fonksiyon eğer malloc ile heap'te alan ayrılamamışsa ilgili struct'ı sıfırlayıp o şekilde döndürmek için yazılmıştır.*/
 {
     b->bolumAdi = NULL;
     b->bolumKodu = 0;
@@ -74,7 +77,7 @@ Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod,
 {
     Yemek y;
 
-    if (ad == NULL)
+    if (ad == NULL || ad[0] == '\0')
     {
         YemekSifirla(&y);
         return y;
@@ -88,7 +91,7 @@ Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod,
         return y;
     }
 
-    y.yemekAdi = (char *)malloc((strlen(ad) + 1) * sizeof(char));
+    y.yemekAdi = (char *)malloc((size + 1) * sizeof(char));
     if (y.yemekAdi == NULL)
     {
 
@@ -109,15 +112,15 @@ Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod,
     if (malzemeMetni[0] == '\0')
     {
         /*malzemeMetni boş geldiyse ("")  malzeme yok demektir. */
-        y.malzemeler = NULL;
-        y.malzemeSayisi = 0;
+        y.malzemeler = NULL; /*Bu satır ile malzemeMetni boş gelirse bile o yemeğin malzemeler dizisinin işaretçisi NULL
+                                yapılır ki,rastgele çöp bir adres gösterilmesin.*/
     }
     else
     {
 
         int virgulSayisi = 0;
 
-        const char *metin = strchr(malzemeMetni, ','); /*Bu fonksiyon parametre olarak gelen malzemeMetni'ndeki virgülle ayrılan malzemleri aramak için kullaılmıştır.*/
+        const char *metin = strchr(malzemeMetni, ','); /*Bu fonksiyon parametre olarak gelen malzemeMetni'ndeki virgülle ayrılan malzemeleri aramak için kullanılmıştır.*/
         while (metin != NULL)
         {
             virgulSayisi++;
@@ -132,32 +135,32 @@ Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod,
             return y;
         }
 
-        char malzemeMetniKopya[strlen(malzemeMetni) + 1]; /*Orijinal metni korumak icin stack üzerinden acilan bir kopya dizi.*/
-        strcpy(malzemeMetniKopya, malzemeMetni);
+        char malzemeMetniKopya[strlen(malzemeMetni) + 1];
+        strcpy(malzemeMetniKopya, malzemeMetni); /*Orijinal metni korumak için stack üzerinden malzemeMetni'nin kopyası oluşturulmuştur.*/
 
         char *malzeme = strtok(malzemeMetniKopya, ","); /*strtok() fonksiyonuna parçalanan kelimenin başlangıç adresi verilir. */
         int i = 0;
 
         while (malzeme != NULL)
         {
-            char *malzemeAdres = (char *)malloc(strlen(malzeme) + 1); /*+1 sondaki \0 karakteri için. Her malzeme için heap'te ayrı bir alan açmamız gerektiği için while içerisinde.*/
-            if (malzemeAdres == NULL)
+            char *seciliMalzeme = (char *)malloc(strlen(malzeme) + 1); /*+1 sondaki \0 karakteri için. Her malzeme için heap'te ayrı bir alan açmamız gerektiği için while içerisinde.*/
+            if (seciliMalzeme == NULL)
             {
                 printf("Hata! Bellek ayirilamadi.\n");
-                for (int j = 0; j < i; j++) /*Eğer ki malloc basarisiz olursa basariyla ayrilmis önceki malzemeler serbest birakilir.*/
+                for (int j = 0; j < i; j++) /*Eğer ki malloc başarısız olursa başarıyla ayrılmış önceki malzemeler serbest bırakılır.*/
                 {
                     free(y.malzemeler[j]);
                 }
-                free(y.malzemeler); /*Sonra da malzemeler serbest birakilir.*/
+                free(y.malzemeler); /*Sonra da malzemeler serbest bırakılır.*/
                 free(y.yemekAdi);
 
                 YemekSifirla(&y);
                 return y;
             }
-            strcpy(malzemeAdres, malzeme);
-            y.malzemeler[i] = malzemeAdres;
+            strcpy(seciliMalzeme, malzeme);
+            y.malzemeler[i] = seciliMalzeme;
             i++;
-            malzeme = strtok(NULL, ","); /*Sonraki parcaya gecmek icin ilk parametre NULL verilir.*/
+            malzeme = strtok(NULL, ","); /*Sonraki parçaya geçmek için ilk parametre NULL verilir.*/
         }
     }
     y.malzemeSayisi = malzemeSayisi;
@@ -180,9 +183,9 @@ void YemekSifirla(Yemek *y) /*Bu fonksiyon eğer malloc ile heap'te alan ayrıla
 
 int YemekEkle(MenuBolumu *menu, int bolumSayisi, Yemek yeni)
 {
-    if (menu == NULL || yeni.yemekAdi == NULL)
+    if (menu == NULL || yeni.yemekAdi == NULL) /*Sıfırlanmış bir yemek eklenemesin diye bu kontrol eklenmiştir.*/
     {
-        printf("Gelen menu veya yemek bilgisi bos!");
+        printf("Gelen menu veya yemek bilgisi bos!\n");
         YemekDinamikAlanTemizle(&yeni);
         return 0;
     }
@@ -198,37 +201,59 @@ int YemekEkle(MenuBolumu *menu, int bolumSayisi, Yemek yeni)
                 Yemek *yeniYemekler = (Yemek *)realloc(menu[i].yemekler, yeniKapasite * sizeof(Yemek));
                 if (yeniYemekler == NULL)
                 {
-                    printf("Hata!İlgili alan artirilamadi.");
+                    printf("Hata! Ilgili alan artirilamadi.\n");
                     YemekDinamikAlanTemizle(&yeni);
                     return 0;
                 }
                 menu[i].kapasite = yeniKapasite;
                 menu[i].yemekler = yeniYemekler;
-                menu[i].yemekler[(menu[i].yemekSayisi)] = yeni;
-                menu[i].yemekSayisi++;
-                return 1;
             }
-            else
-            {
-                menu[i].yemekler[(menu[i].yemekSayisi)] = yeni;
-                menu[i].yemekSayisi++;
-                return 1;
-            }
+
+            menu[i].yemekler[(menu[i].yemekSayisi)] = yeni;
+            menu[i].yemekSayisi++;
+            return 1;
         }
     }
-    printf("Hata! İlgili bolum bulunamadi!");
+    printf("Hata! Ilgili bolum bulunamadi!\n");
     YemekDinamikAlanTemizle(&yeni);
     return 0;
 }
 
-void YemekDinamikAlanTemizle(Yemek *y)
+void YemekDinamikAlanTemizle(Yemek *y) /*Tek bir yemeğin içindeki dinamik alanları temizler (yemekAdi ve malzemeler)*/
 {
-    for (int j = 0; j < y->malzemeSayisi; j++)
+    if (y == NULL)
     {
-        free(y->malzemeler[j]);
+        return;
     }
-    free(y->malzemeler);
+    if (y->malzemeler != NULL)
+    {
+        for (int i = 0; i < y->malzemeSayisi; i++)
+        {
+
+            free(y->malzemeler[i]);
+        }
+        free(y->malzemeler);
+    }
     free(y->yemekAdi);
+    YemekSifirla(y); /*Dangling pointer hatasının önlenmesi için alanlar serbest bırakıldıktan sonra işaretçiler de sıfırlanmıştır.*/
+}
+
+void BolumDinamikAlanTemizle(MenuBolumu *b) /*Tek bir bölümün içindeki dinamik alanları temizler (yemekler ve bolumAdi)*/
+{
+    if (b == NULL)
+    {
+        return;
+    }
+    if (b->yemekler != NULL)
+    {
+        for (int i = 0; i < b->yemekSayisi; i++)
+        {
+            YemekDinamikAlanTemizle(&b->yemekler[i]);
+        }
+        free(b->yemekler);
+    }
+    free(b->bolumAdi);
+    BolumuSifirla(b); /*Dangling pointer hatasının önlenmesi için alanlar serbest bırakıldıktan sonra işaretçiler de sıfırlanmıştır.*/
 }
 
 void YemekBilgileriniYazdir(const Yemek *y)
@@ -237,7 +262,14 @@ void YemekBilgileriniYazdir(const Yemek *y)
     {
         return;
     }
-    printf("%s,%hu,%.2f,%d", y->yemekAdi, y->bolumKodu, y->fiyat, y->kalori);
+    if (y->yemekAdi == NULL)
+    {
+        printf("Adsiz,%hu,%.2f,%d", y->bolumKodu, y->fiyat, y->kalori); /* Yemek adi NULL ise varsayilan olarak "Adsiz" yazdirilir. */
+    }
+    else
+    {
+        printf("%s,%hu,%.2f,%d", y->yemekAdi, y->bolumKodu, y->fiyat, y->kalori);
+    }
 
     if (y->malzemeSayisi > 0)
     {
@@ -245,7 +277,7 @@ void YemekBilgileriniYazdir(const Yemek *y)
         for (int i = 0; i < y->malzemeSayisi; i++)
         {
 
-            printf(",%s", y->malzemeler[i]); /*Terminal ciktisinda fazladan virgul gozukmemesi icin ",%s" yapilmistir.*/
+            printf(",%s", y->malzemeler[i]);
         }
     }
     printf("\n");
@@ -257,21 +289,24 @@ void BolumBilgileriniYazdir(const MenuBolumu *b)
     {
         return;
     }
-
-    printf("%s,%hu,%d,%d\n", b->bolumAdi, b->bolumKodu, b->yemekSayisi, b->kapasite);
+    if (b->bolumAdi == NULL)
+    {
+        printf("Adsiz,%hu,%d,%d\n", b->bolumKodu, b->yemekSayisi, b->kapasite);
+    }
+    else
+    {
+        printf("%s,%hu,%d,%d\n", b->bolumAdi, b->bolumKodu, b->yemekSayisi, b->kapasite);
+    }
 }
 
 void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi)
 {
-    if (menu == NULL)
+    if (menu == NULL || bolumSayisi <= 0)
     {
-        printf("Menu hicbir bolum icermemektedir!");
+        printf("Menu hicbir bolum icermemektedir!\n");
         return;
     }
-    if (bolumSayisi <= 0)
-    {
-        return;
-    }
+
     printf("%30s\n", "--- MENU ---");
 
     for (int i = 0; i < bolumSayisi; i++)
@@ -279,21 +314,34 @@ void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi)
         printf("\n");
         if (menu[i].bolumAdi == NULL)
         {
-            return;
+            printf("Adsiz Bolum\n");
         }
-        printf("%s\n", menu[i].bolumAdi);
+        else
+        {
+            printf("%s\n", menu[i].bolumAdi);
+        }
+
         if (menu[i].yemekSayisi == 0)
         {
-            printf("Bu bolumde yemek bilgisi bulunmamakta.\n");
+            printf("Bu bolumde yemek bilgisi bulunmamaktadir.\n");
             continue;
         }
-        for (int j = 0; j < menu[i].yemekSayisi; j++)
+        if (menu[i].yemekler != NULL)
         {
+            for (int j = 0; j < menu[i].yemekSayisi; j++)
+            {
+                if (menu[i].yemekler[j].yemekAdi == NULL)
+                {
+                    printf("- Adsiz");
+                }
+                else
+                {
+                    printf("- %s", menu[i].yemekler[j].yemekAdi);
+                }
 
-            printf("- %s", menu[i].yemekler[j].yemekAdi);
-            printf("\n");
+                printf("\n");
+            }
         }
-        printf("\n");
     }
 }
 float OrtalamaKaloriHesapla(const MenuBolumu *b)
@@ -325,13 +373,24 @@ void MalzemeIcerenYemekleriListele(const MenuBolumu *menu, int bolumSayisi, cons
         {
             for (int j = 0; j < menu[i].yemekSayisi; j++)
             {
-                for (int k = 0; k < menu[i].yemekler[j].malzemeSayisi; k++)
+                if (menu[i].yemekler[j].malzemeler != NULL)
                 {
-                    if (strcmp(menu[i].yemekler[j].malzemeler[k], malzeme) == 0)
+
+                    for (int k = 0; k < menu[i].yemekler[j].malzemeSayisi; k++)
                     {
-                        printf("%s - %s\n", menu[i].bolumAdi, menu[i].yemekler[j].yemekAdi);
-                        bulundu = 1;
-                        break; /*Ayni yemekte ayni malzeme birden fazla geciyorsa eger, terminalde ayni ciktiyi birden fazla kez gormemek adina break anahtar kelimesi ile k dongusunden cikilir.*/
+                        if (menu[i].yemekler[j].malzemeler[k] != NULL && strcmp(menu[i].yemekler[j].malzemeler[k], malzeme) == 0)
+                        {
+                            if (menu[i].yemekler[j].yemekAdi != NULL)
+                            {
+                                printf("%s - %s\n", menu[i].bolumAdi, menu[i].yemekler[j].yemekAdi);
+                            }
+                            else
+                            {
+                                printf("%s - Adsiz\n", menu[i].bolumAdi);
+                            }
+                            bulundu = 1;
+                            break; /*Aynı yemekte aynı malzeme birden fazla geçiyorsa eğer, terminalde aynı çıktıyı birden fazla kez görmemek adına break anahtar kelimesi ile k döngüsünden çıkılır.*/
+                        }
                     }
                 }
             }
@@ -345,7 +404,7 @@ void MalzemeIcerenYemekleriListele(const MenuBolumu *menu, int bolumSayisi, cons
 
 void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi)
 {
-    if (menu == NULL)
+    if (menu == NULL || bolumSayisi <= 0)
     {
         printf("Menu hicbir bolum icermemektedir!");
         return;
@@ -358,15 +417,17 @@ void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi)
 
         if (menu[i].bolumAdi == NULL)
         {
-            continue; /*Isimsiz bolum atlanir,bir sonrakine gecilir.*/
+            printf("Adsiz Bolum\n");
         }
-        printf("%s\n", menu[i].bolumAdi);
-        if (menu[i].yemekSayisi == 0) //(menu[i].yemekSayisi <= 0 || menu[i].yemekler == NULL) buna uygun ornek yap çokme oluyor duruma gore ekle.
+        else
+        {
+            printf("%s\n", menu[i].bolumAdi);
+        }
+        if (menu[i].yemekSayisi <= 0 || menu[i].yemekler == NULL) /*Yemek yoksa veya yemekler dizisi NULL ise çökmeyi önlemek için yazılmıştır.*/
         {
             printf("Yemek yok.\n");
-            continue; /*Yemek bulunmayan bolum atlanir ve bir sonraki bolume gecilir.*/
+            continue; /*Yemek bulunmayan bölüm atlanır ve bir sonraki bölüme geçilir.*/
         }
-        int minIndex = 0; /*minFiyat'li elemanin index no'sunu tutmak icin olusturulmustur.*/
         float minFiyat = menu[i].yemekler[0].fiyat;
         for (int j = 0; j < menu[i].yemekSayisi; j++)
         {
@@ -374,13 +435,40 @@ void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi)
             if (menu[i].yemekler[j].fiyat < minFiyat)
             {
                 minFiyat = menu[i].yemekler[j].fiyat;
-                minIndex = j;
             }
         }
-        printf("En ucuz yemek: %s - %.2f TL\n", menu[i].yemekler[minIndex].yemekAdi, minFiyat);
-        printf("\n");
+        int *esMinFiyatlilar = (int *)malloc(menu[i].yemekSayisi * sizeof(int)); /*En ucuz fiyatlı b,rden fazla yemek olması ihtimaline karşı
+                                                                                malloc ile bu yemekleri tutacak bir alan ayrılmıştır.*/
+        if (esMinFiyatlilar == NULL)
+        {
+            continue;
+        }
+        int adet = 0;
+        for (int j = 0; j < menu[i].yemekSayisi; j++)
+        {
+            if (menu[i].yemekler[j].fiyat == minFiyat) /*Hesaplanan minFiyat ile dizideki bütün yemeklerin fiyatları karşılaştırılır.*/
+            {
+                esMinFiyatlilar[adet] = j; /*Eş fiyatlı olanlar tespit edilince indeks numaraları esMinFiyatlilar içerisinde tutulur.*/
+                adet++;
+            }
+        }
+        if (adet == 1)
+        {
+            int indeks = esMinFiyatlilar[0];
+            printf("En ucuz yemek: %s - %.2f TL\n", menu[i].yemekler[indeks].yemekAdi, minFiyat);
+        }
+        else
+        {
+            printf("En ucuz yemekler: %.2f TL\n", minFiyat);
+            for (int k = 0; k < adet; k++)
+            {
+                int indeks = esMinFiyatlilar[k];
+                printf("- %s\n", menu[i].yemekler[indeks].yemekAdi);
+            }
+        }
+        free(esMinFiyatlilar);
     }
-} // Eşit fiyat gelirse nolur BAK
+}
 
 void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, float yuzde)
 {
@@ -393,10 +481,14 @@ void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, fl
     {
         if (menu[i].bolumKodu == bolumKodu)
         {
-            for (int j = 0; j < menu[i].yemekSayisi; j++)
+            bulundu = 1;
+            if (menu[i].yemekler != NULL)
             {
-                menu[i].yemekler[j].fiyat *= ((yuzde + 100.0f) / 100.0f);
-                bulundu = 1;
+
+                for (int j = 0; j < menu[i].yemekSayisi; j++)
+                {
+                    menu[i].yemekler[j].fiyat *= ((yuzde + 100.0f) / 100.0f);
+                }
             }
             break;
         }
@@ -406,12 +498,27 @@ void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, fl
         printf("Ilgili bolum bulunamadi.");
     }
 }
+void BellekIadeEt(MenuBolumu *menu, int bolumSayisi) /*Heap'te dinamik olarak oluşturulmuş bir MenuBolumu * dizisinin tamamını temizler ve en sonunda free(menu) ile dizinin kendisini de iade eder.*/
+{
+    if (menu == NULL || bolumSayisi <= 0)
+    {
+        return;
+    }
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        BolumDinamikAlanTemizle(&menu[i]);
+    }
+
+    free(menu);
+}
 void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi)
 {
-    FILE *bolumlerDosyasi;
-    FILE *yemeklerDosyasi;
+    if (menu == NULL || bolumSayisi <= 0)
+    {
+        return;
+    }
 
-    bolumlerDosyasi = fopen("bolumler.txt", "w");
+    FILE *bolumlerDosyasi = fopen("bolumler.txt", "w");
     if (bolumlerDosyasi != NULL)
     {
         fprintf(bolumlerDosyasi, "bolumAdi;bolumKodu\n");
@@ -422,7 +529,7 @@ void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi)
         fclose(bolumlerDosyasi);
     }
 
-    yemeklerDosyasi = fopen("yemekler.txt", "w");
+    FILE *yemeklerDosyasi = fopen("yemekler.txt", "w");
     if (yemeklerDosyasi != NULL)
     {
         fprintf(yemeklerDosyasi, "yemekAdi;malzeme;bolumKodu;fiyat;kalori\n");
@@ -449,14 +556,16 @@ void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi)
 }
 void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr)
 {
-    FILE *bolumlerDosyasi;
-    FILE *yemeklerDosyasi;
+    if (menuPtr == NULL || bolumSayisiPtr == NULL)
+    {
+        return;
+    }
 
-    bolumlerDosyasi = fopen("bolumler.txt", "r");
+    FILE *bolumlerDosyasi = fopen("bolumler.txt", "r");
     if (bolumlerDosyasi != NULL)
     {
 
-        char satir[256];
+        char satir[1024];
         if (fgets(satir, sizeof(satir), bolumlerDosyasi) == NULL)
         {
             fclose(bolumlerDosyasi);
@@ -487,11 +596,11 @@ void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr)
             fclose(bolumlerDosyasi);
         }
     }
-    yemeklerDosyasi = fopen("yemekler.txt", "r");
+    FILE *yemeklerDosyasi = fopen("yemekler.txt", "r");
 
     if (yemeklerDosyasi != NULL)
     {
-        char satir[256];
+        char satir[1024];
         if (fgets(satir, sizeof(satir), yemeklerDosyasi) == NULL) /*Baslik satiri atlanir.*/
         {
             fclose(yemeklerDosyasi);
@@ -500,11 +609,32 @@ void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr)
         {
             while (fgets(satir, sizeof(satir), yemeklerDosyasi) != NULL)
             {
-                char *yemekAdiDosya = strtok(satir, ";");
-                char *malzemeMetniDosya = strtok(NULL, ";");
-                char *bolumKoduDosya = strtok(NULL, ";");
-                char *fiyatDosya = strtok(NULL, ";");
-                char *kaloriDosya = strtok(NULL, ";\r\n");
+                if (satir[0] == '\0')
+                { /*İlgili satır boş ise eğer atlanır.*/
+                    continue;
+                }
+                char *alanlar[5]; /*yemekler.txt dosyasından 5 değişken geleceği için 5 elemanlı bir dizi tanımlanmıştır.*/
+                int alanSayisi = 0;
+                char *satirPtr = satir;           /*Dosyadan gelen ilgili satır bir işaretçiye atanmıştır.*/
+                alanlar[alanSayisi++] = satirPtr; /*İlk alanın başlangıç adresini alanlar[0]'a yazıp sayacı 1 yapar (post-increment).*/
+                while (*satirPtr != '\0' && alanSayisi < 5)
+                {
+                    if (*satirPtr == ';')
+                    {
+                        *satirPtr = '\0';
+                        alanlar[alanSayisi++] = satirPtr + 1;
+                    }
+                    satirPtr++;
+                }
+                if (alanSayisi < 5)
+                {
+                    continue;
+                }
+                char *yemekAdiDosya = alanlar[0];
+                char *malzemeMetniDosya = alanlar[1];
+                char *bolumKoduDosya = alanlar[2];
+                char *fiyatDosya = alanlar[3];
+                char *kaloriDosya = alanlar[4];
                 if (yemekAdiDosya == NULL || malzemeMetniDosya == NULL || bolumKoduDosya == NULL || fiyatDosya == NULL || kaloriDosya == NULL || bolumKoduDosya[0] == '\0')
                 {
                     continue;

@@ -3,6 +3,8 @@
 Proje1.h
 
 @description
+Bu dosya, struct yapılarını ve .c dosyasında kullanılan fonksiyonların prototiplerini
+içeren bir header dosyasıdır.
 
 @assignment
 Proje 1
@@ -24,14 +26,16 @@ fatma.akcan@stu.fsm.edu.tr
 
 typedef struct
 {
-    char *yemekAdi;           /* Yemeğin adı (en fazla 40 karakter) */
-    char **malzemeler;        /* Malzeme adlarının dizisi; her malzeme ayrı bir dizgidir */
+    char *yemekAdi;           /* Yemeğin adı (en fazla 40 karakter)
+                               */
+    char **malzemeler;        /* Malzeme adlarının dizisi; her
+          malzeme ayrı bir dizgidir */
     int malzemeSayisi;        /* Dizideki malzeme sayısı */
-    unsigned short bolumKodu; /* Yemeğin ait olduğu menü bölümünün kodu */
+    unsigned short bolumKodu; /* Yemeğin ait olduğu menü bölümünün
+   kodu */
     float fiyat;              /* Yemeğin fiyatı (TL) */
     int kalori;               /* Bir porsiyonun kalorisi (kcal) */
 } Yemek;
-
 typedef struct
 {
     char *bolumAdi;           /* Bölümün adı (en fazla 30 karakter)
@@ -57,4 +61,6 @@ void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr);
 void BolumuSifirla(MenuBolumu *b);
 void YemekSifirla(Yemek *y);
 void YemekDinamikAlanTemizle(Yemek *y);
+void BellekIadeEt(MenuBolumu *menu, int bolumSayisi);
+void BolumDinamikAlanTemizle(MenuBolumu *b);
 #endif

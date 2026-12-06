@@ -1,3 +1,3 @@
 yemekAdi;malzeme;bolumKodu;fiyat;kalori
-Menemen;domates,biber,sogan;20;150.00;320
-Hizli Tost;kasar;20;90.00;250
+Karniyarik;domates,sogan,kiyma,biber;1;440.00;450
+Mercimek;mercimek,patates,havuc,sogan;2;180.00;225

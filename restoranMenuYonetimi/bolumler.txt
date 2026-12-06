@@ -1,2 +1,3 @@
 bolumAdi;bolumKodu
-Ana Yemekler;20
+Ana Yemekler;1
+Corbalar;2
