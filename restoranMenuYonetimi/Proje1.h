@@ -3,7 +3,7 @@
 Proje1.h
 
 @description
-Bu dosya, struct yapılarını ve .c dosyasında kullanılan fonksiyonların prototiplerini
+Bu dosya, struct yapılarını ve Proje1.c dosyasında kullanılan fonksiyonların prototiplerini
 içeren bir header dosyasıdır.
 
 @assignment
@@ -47,8 +47,12 @@ typedef struct
 } MenuBolumu;
 
 MenuBolumu BolumOlustur(const char *ad, unsigned short kod);
+void BolumuSifirla(MenuBolumu *b);
 Yemek YemekOlustur(const char *ad, const char *malzemeMetni, unsigned short kod, float fiyat, int kalori);
+void YemekSifirla(Yemek *y);
 int YemekEkle(MenuBolumu *menu, int bolumSayisi, Yemek yeni);
+void YemekDinamikAlanTemizle(Yemek *y);
+void BolumDinamikAlanTemizle(MenuBolumu *b);
 void YemekBilgileriniYazdir(const Yemek *y);
 void BolumBilgileriniYazdir(const MenuBolumu *b);
 void TumMenuyuYazdir(const MenuBolumu *menu, int bolumSayisi);
@@ -58,9 +62,5 @@ void EnUcuzYemekleriYazdir(const MenuBolumu *menu, int bolumSayisi);
 void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, float yuzde);
 void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi);
 void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr);
-void BolumuSifirla(MenuBolumu *b);
-void YemekSifirla(Yemek *y);
-void YemekDinamikAlanTemizle(Yemek *y);
 void BellekIadeEt(MenuBolumu *menu, int bolumSayisi);
-void BolumDinamikAlanTemizle(MenuBolumu *b);
 #endif

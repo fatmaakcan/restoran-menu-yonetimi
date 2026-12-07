@@ -1,3 +1,5 @@
 bolumAdi;bolumKodu
-Ana Yemekler;1
-Corbalar;2
+Corbalar;1
+Ana Yemekler;2
+Tatlilar;3
+Icecekler;4

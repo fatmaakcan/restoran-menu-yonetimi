@@ -3,8 +3,8 @@
 Proje1.c
 
 @description
-Bu dosyada, projede istenen ilgili fonksiyonlar ve benim kendim eklediğim
-yardımcı fonksyonlar yer almaktadır. Bu bölüm projenin ana merkezi.
+Bu dosyada, projede istenen ilgili fonksiyonlar ve kendi eklediğim
+yardımcı fonksiyonlar yer almaktadır. Bu bölüm projenin istenen işlemlerinin yürütüldüğü kısımdır.
 
 @assignment
 Proje 1
@@ -498,19 +498,7 @@ void FiyatArttir(MenuBolumu *menu, int bolumSayisi, unsigned short bolumKodu, fl
         printf("Ilgili bolum bulunamadi.");
     }
 }
-void BellekIadeEt(MenuBolumu *menu, int bolumSayisi) /*Heap'te dinamik olarak oluşturulmuş bir MenuBolumu * dizisinin tamamını temizler ve en sonunda free(menu) ile dizinin kendisini de iade eder.*/
-{
-    if (menu == NULL || bolumSayisi <= 0)
-    {
-        return;
-    }
-    for (int i = 0; i < bolumSayisi; i++)
-    {
-        BolumDinamikAlanTemizle(&menu[i]);
-    }
 
-    free(menu);
-}
 void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi)
 {
     if (menu == NULL || bolumSayisi <= 0)
@@ -538,6 +526,10 @@ void DiziyiDosyayaYaz(const MenuBolumu *menu, int bolumSayisi)
             for (int k = 0; k < menu[j].yemekSayisi; k++)
             {
                 fprintf(yemeklerDosyasi, "%s;", menu[j].yemekler[k].yemekAdi);
+                if (menu[j].yemekler[k].malzemeSayisi == 0) /*Eğer ki ilgili yemeğin malzemesi hiç yoksa ';' ayıracının yemekler.txt dosyasında kaybolmaması için ikinci ';' eklenir. */
+                {
+                    fprintf(yemeklerDosyasi, ";");
+                }
                 for (int m = 0; m < menu[j].yemekler[k].malzemeSayisi; m++)
                 {
                     if (m + 1 == menu[j].yemekler[k].malzemeSayisi)
@@ -652,4 +644,17 @@ void DosyadanDiziyeAktar(MenuBolumu **menuPtr, int *bolumSayisiPtr)
             fclose(yemeklerDosyasi);
         }
     }
+}
+void BellekIadeEt(MenuBolumu *menu, int bolumSayisi) /*Heap'te dinamik olarak oluşturulmuş bir MenuBolumu * dizisinin tamamını temizler ve en sonunda free(menu) ile dizinin kendisini de iade eder.*/
+{
+    if (menu == NULL || bolumSayisi <= 0)
+    {
+        return;
+    }
+    for (int i = 0; i < bolumSayisi; i++)
+    {
+        BolumDinamikAlanTemizle(&menu[i]);
+    }
+
+    free(menu);
 }

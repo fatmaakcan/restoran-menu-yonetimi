@@ -1,3 +1,11 @@
 yemekAdi;malzeme;bolumKodu;fiyat;kalori
-Karniyarik;domates,sogan,kiyma,biber;1;440.00;450
-Mercimek;mercimek,patates,havuc,sogan;2;180.00;225
+Mercimek Corbasi;kirmizi mercimek,sogan,havuc,tereyagi;1;152.99;180
+Ezogelin;kirmizi mercimek,bulgur,pirinc,salca,nane;1;152.99;210
+Menemen;domates,biber,yumurta,zeytinyagi;2;150.00;320
+Karniyarik;patlican,kiyma,sogan,domates,biber;2;260.00;540
+Manti;hamur,kiyma,sogan,yogurt,tereyagi,pul biber;2;240.00;610
+Omlet;yumurta,peynir,tereyagi;2;130.00;350
+Kuru Fasulye;kuru fasulye,sogan,salca,tereyagi;2;180.00;420
+Sutlac;sut,pirinc,seker,nisasta;3;110.00;290
+Kazandibi;sut,seker,nisasta,tereyagi;3;120.00;310
+Ayran;;4;30.00;60
